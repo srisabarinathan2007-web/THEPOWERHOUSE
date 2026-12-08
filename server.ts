@@ -286,6 +286,24 @@ async function startServer() {
     return res.json({ ok: true, token, username: stored.username });
   });
 
+  const ADMIN_ALLOWED_EMAILS = new Set([
+    'aruljothiautoconsulting@gmail.com',
+    'srisabarinathan2007@gmail.com',
+  ]);
+
+  app.post('/api/admin/auth/google', async (req, res) => {
+    const fbUser = await verifyFirebaseBearer(req);
+    if (!fbUser || !fbUser.email || !fbUser.email_verified) {
+      return res.status(401).json({ error: 'Verified Google account required.' });
+    }
+    const emailLower = fbUser.email.toLowerCase();
+    if (!ADMIN_ALLOWED_EMAILS.has(emailLower)) {
+      return res.status(403).json({ error: 'This Google account is not authorized for studio admin access.' });
+    }
+    const token = signToken({ role: 'admin', username: emailLower }, SESSION_SECRET, 60 * 60 * 12);
+    return res.json({ ok: true, token, username: emailLower });
+  });
+
   app.get('/api/admin/auth/me', requireAdmin, (req, res) => {
     const admin = (req as Request & { adminUser?: AdminTokenPayload }).adminUser;
     return res.json({ authenticated: true, username: admin?.username });
