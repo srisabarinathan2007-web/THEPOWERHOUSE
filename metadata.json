@@ -1,0 +1,8 @@
+{
+  "name": "THE POWER HOUSE ",
+  "description": "TEH POWER HOUSE ",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,261 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated client profile storing personal contact details with strict PII isolation.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 30 },
+        "company": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "photoURL": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "role": { "type": "string", "enum": ["client"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "role", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Authorized administrator identity record for role verification.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "BookingOrder": {
+      "title": "BookingOrder",
+      "description": "Client service booking and active production order lifecycle record.",
+      "type": "object",
+      "properties": {
+        "bookingCode": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "clientEmail": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "whatsapp": { "type": "string", "minLength": 5, "maxLength": 30 },
+        "serviceName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "projectTitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "preferredDate": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "deadline": { "type": "string", "minLength": 0, "maxLength": 32 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "budget": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 4000 },
+        "assignedTeamMember": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "revisionNote": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "status": {
+          "type": "string",
+          "enum": [
+            "Booking Received",
+            "Under Review",
+            "Confirmed",
+            "In Progress",
+            "Preview Ready",
+            "Revision Requested",
+            "Completed",
+            "Rejected"
+          ]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "bookingCode",
+        "clientUid",
+        "clientName",
+        "clientEmail",
+        "whatsapp",
+        "serviceName",
+        "projectTitle",
+        "preferredDate",
+        "location",
+        "budget",
+        "description",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookingInternalNote": {
+      "title": "BookingInternalNote",
+      "description": "Admin-only internal production notes isolated from client access.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "notes": { "type": "string", "minLength": 0, "maxLength": 4000 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookingId", "notes", "updatedBy", "updatedAt"]
+    },
+    "ProjectFile": {
+      "title": "ProjectFile",
+      "description": "Metadata for client reference uploads and admin production deliverables with strict visibility controls.",
+      "type": "object",
+      "properties": {
+        "bookingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uploadedByUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uploaderRole": { "type": "string", "enum": ["client", "admin"] },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Reference Videos",
+            "Photographs",
+            "Inspiration Images",
+            "Audio References",
+            "Project Documents",
+            "Raw Footage",
+            "Preview Videos",
+            "Final Edited Videos",
+            "Project Assets"
+          ]
+        },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 255 },
+        "mimeType": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "fileSize": { "type": "number" },
+        "storageKey": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "isPublished": { "type": "boolean" },
+        "allowDownload": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "bookingId",
+        "clientUid",
+        "uploadedByUid",
+        "uploaderRole",
+        "category",
+        "title",
+        "fileName",
+        "mimeType",
+        "fileSize",
+        "storageKey",
+        "isPublished",
+        "allowDownload",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortfolioItem": {
+      "title": "PortfolioItem",
+      "description": "Publicly showcased creative production portfolio item managed by admins.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Photography",
+            "Video Editing",
+            "Event Shoots",
+            "Cinematic Videos",
+            "Wedding Films",
+            "Social Media Reels",
+            "Commercial Projects"
+          ]
+        },
+        "clientLabel": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "year": { "type": "string", "minLength": 4, "maxLength": 10 },
+        "summary": { "type": "string", "minLength": 5, "maxLength": 600 },
+        "details": { "type": "string", "minLength": 5, "maxLength": 3000 },
+        "mediaUrl": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "aspect": { "type": "string", "enum": ["wide", "standard", "tall"] },
+        "featured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "clientLabel", "year", "summary", "mediaUrl", "mediaType", "createdAt"]
+    },
+    "TeamMember": {
+      "title": "TeamMember",
+      "description": "Creative team member profile displayed publicly and editable by admins.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "role": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "bio": { "type": "string", "minLength": 5, "maxLength": 500 },
+        "photoUrl": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "socialUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "orderIndex": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "role", "bio", "orderIndex", "createdAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "Role-scoped activity notification for clients and administrators.",
+      "type": "object",
+      "properties": {
+        "recipientRole": { "type": "string", "enum": ["client", "admin"] },
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "type": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "bookingId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientRole", "recipientUid", "title", "message", "type", "read", "createdAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Contact inquiry sent from the public Contact Us section.",
+      "type": "object",
+      "properties": {
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 30 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["senderUid", "name", "email", "message", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private client profile documents accessible only by the owner or authorized admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role verification documents."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/BookingOrder" },
+      "description": "Client bookings and active production orders."
+    },
+    "/booking_notes/{bookingId}": {
+      "schema": { "$ref": "#/entities/BookingInternalNote" },
+      "description": "Internal admin-only production notes for each booking."
+    },
+    "/project_files/{fileId}": {
+      "schema": { "$ref": "#/entities/ProjectFile" },
+      "description": "Reference uploads and published production files with strict client and visibility enforcement."
+    },
+    "/portfolio/{projectId}": {
+      "schema": { "$ref": "#/entities/PortfolioItem" },
+      "description": "Public portfolio showcase items managed by admins."
+    },
+    "/team/{memberId}": {
+      "schema": { "$ref": "#/entities/TeamMember" },
+      "description": "Creative team member cards displayed publicly and managed by admins."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "Client and admin workflow notifications."
+    },
+    "/contact_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Authenticated client contact inquiries readable only by admins."
+    }
+  }
+}
